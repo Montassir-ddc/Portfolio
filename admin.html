@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi des visites | Portfolio Montassir Didouche</title>
+    <!-- Page non référencée par Google et absente du menu -->
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="favicon.svg">
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Plus+Jakarta+Sans:wght@300;500;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        try { if (localStorage.getItem('theme') === 'clair') document.documentElement.setAttribute('data-theme', 'clair'); } catch (e) {}
+    </script>
+    <style>
+        .admin { max-width: 980px; margin: 0 auto; padding: 48px 20px 80px; }
+        .admin h1 { font-family: 'Syncopate', sans-serif; font-size: clamp(1.3rem, 4vw, 2rem); margin-bottom: 6px; }
+        .admin .sous-titre { color: var(--texte-doux); margin-bottom: 28px; }
+        .admin h2 { font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; color: var(--vert); margin: 34px 0 14px; }
+        .admin a { color: var(--vert); }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+        .stat { background: var(--carte); border: 1px solid var(--bordure); border-radius: 10px; padding: 18px; }
+        .stat b { display: block; font-size: 2rem; font-weight: 800; }
+        .stat span { color: var(--texte-doux); font-size: .82rem; }
+        table.pages { width: 100%; border-collapse: collapse; background: var(--carte); border: 1px solid var(--bordure); border-radius: 10px; overflow: hidden; }
+        table.pages th, table.pages td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--bordure); font-size: .9rem; }
+        table.pages th { color: var(--texte-doux); font-weight: 500; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; }
+        table.pages td.n { text-align: right; font-variant-numeric: tabular-nums; width: 90px; }
+        .barre { height: 6px; background: var(--vert); border-radius: 3px; min-width: 2px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+        .btn { background: transparent; color: var(--vert); border: 1px solid var(--vert); padding: 10px 18px; border-radius: 6px; font: inherit; font-size: .85rem; cursor: pointer; text-decoration: none; }
+        .btn:hover { background: var(--vert); color: var(--sur-vert); }
+        .encart { background: var(--carte); border: 1px solid var(--bordure); border-left: 3px solid var(--vert); border-radius: 8px; padding: 16px 18px; font-size: .9rem; line-height: 1.6; }
+        .encart ol { margin: 8px 0 0 20px; }
+        .erreur { border-left-color: #ff5a5a; }
+        .note { color: var(--texte-doux); font-size: .8rem; margin-top: 14px; line-height: 1.5; }
+        .cache { display: none; }
+        .retour { display: inline-block; margin-bottom: 22px; font-size: .85rem; }
+    </style>
+</head>
+<body>
+<div class="admin">
+    <a class="retour" href="index.html">← Retour au portfolio</a>
+    <h1>Suivi des visites</h1>
+    <p class="sous-titre">Combien de personnes consultent mon portfolio, et quelles pages.</p>
+
+    <!-- Affiché tant que le code GoatCounter n'est pas renseigné -->
+    <div id="config-manquante" class="encart cache">
+        <b>Le suivi n'est pas encore activé.</b>
+        <ol>
+            <li>Crée un compte gratuit sur <a href="https://www.goatcounter.com" target="_blank" rel="noopener">goatcounter.com</a> et choisis un code (ex. <code>montassir</code>).</li>
+            <li>Écris ce code dans le fichier <code>suivi-config.js</code>.</li>
+            <li>Dans GoatCounter, ouvre <i>Settings &gt; Site</i> et coche <i>« Allow adding visitor counts on your website »</i>.</li>
+            <li>Publie les fichiers sur GitHub, puis recharge cette page.</li>
+        </ol>
+    </div>
+
+    <div id="contenu" class="cache">
+        <h2>Vue d'ensemble</h2>
+        <div class="stats">
+            <div class="stat"><b id="s-total">…</b><span>pages vues (total)</span></div>
+            <div class="stat"><b id="s-uniques">…</b><span>visiteurs uniques</span></div>
+            <div class="stat"><b id="s-7j">…</b><span>pages vues sur 7 jours</span></div>
+            <div class="stat"><b id="s-cv">…</b><span>téléchargements du CV</span></div>
+            <div class="stat"><b id="s-e5">…</b><span>téléchargements du tableau E5</span></div>
+        </div>
+
+        <h2>Pages les plus vues</h2>
+        <table class="pages">
+            <thead><tr><th>Page</th><th></th><th class="n">Vues</th></tr></thead>
+            <tbody id="corps"></tbody>
+        </table>
+
+        <div id="erreur" class="encart erreur cache" style="margin-top:18px"></div>
+
+        <h2>Actions</h2>
+        <div class="actions">
+            <button class="btn" id="b-actualiser">Actualiser les chiffres</button>
+            <a class="btn" id="b-detail" target="_blank" rel="noopener" href="#">Statistiques détaillées (pays, appareils, sources)</a>
+            <button class="btn" id="b-skip"></button>
+        </div>
+        <p class="note">
+            Les statistiques détaillées sont protégées par ton compte GoatCounter. Cette page n'affiche que des totaux et n'a pas de mot de passe :
+            elle n'est pas référencée ni liée depuis le site, mais toute personne qui connaît son adresse peut la voir.
+            Le bouton « ne plus compter mes visites » fonctionne par navigateur : à refaire sur chaque appareil que tu utilises.
+        </p>
+    </div>
+</div>
+
+<script src="suivi-config.js"></script>
+<script>
+(function () {
+    const code = ((window.SUIVI_CONFIG || {}).code || '').trim();
+    const $ = function (id) { return document.getElementById(id); };
+    if (!code) { $('config-manquante').classList.remove('cache'); return; }
+    $('contenu').classList.remove('cache');
+
+    const base = 'https://' + code + '.goatcounter.com';
+    $('b-detail').href = base;
+
+    const PAGES = [
+        ['/accueil', 'Présentation'], ['/projets', 'Projets'], ['/competences', 'Compétences'],
+        ['/parcours', 'Parcours professionnel'], ['/veille', 'Veille technologique'],
+        ['/e5', 'Épreuve E5'], ['/contact', 'Coordonnées'], ['/mentions', 'Mentions légales']
+    ];
+
+    async function compteur(chemin, parametres) {
+        const url = base + '/counter/' + encodeURIComponent(chemin) + '.json' + (parametres || '');
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+    }
+    // GoatCounter renvoie des nombres mis en forme (« 1 234 ») : on les remet en entier
+    function nombre(v) { return parseInt(String(v == null ? '0' : v).replace(/\D/g, ''), 10) || 0; }
+    function il_y_a_7_jours() {
+        const d = new Date(); d.setDate(d.getDate() - 7);
+        return d.toISOString().slice(0, 10);
+    }
+
+    async function actualiser() {
+        $('erreur').classList.add('cache');
+        let echecs = 0;
+        const tenter = async function (fn, repli) { try { return await fn(); } catch (e) { echecs++; return repli; } };
+
+        const total = await tenter(function () { return compteur('TOTAL'); }, null);
+        $('s-total').textContent = total ? nombre(total.count).toLocaleString('fr-FR') : '–';
+        $('s-uniques').textContent = total && total.count_unique != null ? nombre(total.count_unique).toLocaleString('fr-FR') : '–';
+
+        const sept = await tenter(function () { return compteur('TOTAL', '?start=' + il_y_a_7_jours()); }, null);
+        $('s-7j').textContent = sept ? nombre(sept.count).toLocaleString('fr-FR') : '–';
+
+        const cv = await tenter(function () { return compteur('telechargement-cv'); }, null);
+        $('s-cv').textContent = cv ? nombre(cv.count).toLocaleString('fr-FR') : '0';
+        const e5 = await tenter(function () { return compteur('telechargement-e5'); }, null);
+        $('s-e5').textContent = e5 ? nombre(e5.count).toLocaleString('fr-FR') : '0';
+
+        const lignes = [];
+        for (const [chemin, nom] of PAGES) {
+            const r = await tenter(function () { return compteur(chemin); }, null);
+            lignes.push({ nom: nom, n: r ? nombre(r.count) : 0 });
+        }
+        lignes.sort(function (a, b) { return b.n - a.n; });
+        const max = Math.max.apply(null, lignes.map(function (l) { return l.n; }).concat([1]));
+        $('corps').innerHTML = lignes.map(function (l) {
+            return '<tr><td>' + l.nom + '</td><td><div class="barre" style="width:' + Math.round(l.n / max * 100) + '%"></div></td><td class="n">' + l.n.toLocaleString('fr-FR') + '</td></tr>';
+        }).join('');
+
+        if (!total) {
+            $('erreur').textContent = "Impossible de lire les chiffres. Vérifie que le code dans suivi-config.js est correct et que l'option « Allow adding visitor counts on your website » est cochée dans GoatCounter (Settings > Site).";
+            $('erreur').classList.remove('cache');
+        }
+    }
+
+    // Ne plus compter mes propres visites (par navigateur)
+    function majBoutonSkip() {
+        let actif = false;
+        try { actif = !!localStorage.getItem('skipgc'); } catch (e) {}
+        $('b-skip').textContent = actif ? 'Recompter mes visites sur cet appareil' : 'Ne plus compter mes visites sur cet appareil';
+    }
+    $('b-skip').addEventListener('click', function () {
+        try {
+            if (localStorage.getItem('skipgc')) localStorage.removeItem('skipgc');
+            else localStorage.setItem('skipgc', 't');
+        } catch (e) { alert("Ce navigateur bloque la mémoire locale : impossible d'enregistrer ce réglage."); }
+        majBoutonSkip();
+    });
+    $('b-actualiser').addEventListener('click', actualiser);
+
+    majBoutonSkip();
+    actualiser();
+})();
+</script>
+</body>
+</html>
